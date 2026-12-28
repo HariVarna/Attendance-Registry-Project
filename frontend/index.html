@@ -7,10 +7,48 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <h1>Student Attendance Register</h1>
-    <p>Project initialized. Attendance features will be added next.</p>
-  </main>
+  <div class="page">
+    <header class="header">
+      <h1>Student Attendance Register</h1>
+      <div class="date-control">
+        <label for="attendance-date">Date</label>
+        <input type="date" id="attendance-date" name="attendance-date" />
+      </div>
+    </header>
+
+    <main>
+      <section class="summary" aria-label="Attendance Summary">
+        <article class="summary-card">
+          <span class="summary-label">Present</span>
+          <strong class="summary-value" id="present-count">0 / 0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Absent</span>
+          <strong class="summary-value" id="absent-count">0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Attendance Percentage</span>
+          <strong class="summary-value" id="attendance-percentage">0%</strong>
+        </article>
+      </section>
+
+      <section class="table-section" aria-label="Student Attendance List">
+        <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Student Name</th>
+                <th scope="col">Student ID</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="script.js"></script>
 </body>

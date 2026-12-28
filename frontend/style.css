@@ -5,21 +5,145 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f5f7fa;
-  color: #222;
-  line-height: 1.6;
-}
-
-.container {
-  max-width: 800px;
-  margin: 48px auto;
-  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  color: #111111;
+  line-height: 1.5;
 }
 
-h1 {
-  margin-bottom: 12px;
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111111;
+}
+
+.date-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-control label {
+  font-size: 0.875rem;
+  color: #444444;
+}
+
+.date-control input[type="date"] {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: #111111;
+  background-color: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 14px 16px;
+  background-color: #ffffff;
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.8125rem;
+  color: #555555;
+  margin-bottom: 4px;
+}
+
+.summary-value {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: #111111;
+}
+
+.status-message {
+  font-size: 0.8125rem;
+  color: #555555;
+  min-height: 1.25em;
+  margin-bottom: 8px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  background-color: #ffffff;
+}
+
+th,
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 0.9375rem;
+}
+
+th {
+  font-weight: 600;
+  color: #333333;
+  background-color: #fafafa;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-select {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: #111111;
+  background-color: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.empty-row td {
+  text-align: center;
+  color: #555555;
+  padding: 20px 14px;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
 }
