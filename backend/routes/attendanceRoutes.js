@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const { getAttendance, updateAttendance } = require('../controllers/attendanceController');
 
-// Attendance routes will be defined here in the next phase.
+router.get('/', getAttendance);
+router.patch('/:studentId', updateAttendance);
 
 module.exports = router;

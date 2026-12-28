@@ -3,6 +3,7 @@ const express = require('express');
 require('dotenv').config();
 
 const attendanceRoutes = require('./routes/attendanceRoutes');
+const studentRoutes = require('./routes/studentRoutes');
 const { testConnection } = require('./config/db');
 
 const app = express();
@@ -14,10 +15,15 @@ app.use(express.json());
 // Serve static frontend files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// Mount attendance routes (empty for now)
+// Mount API routes
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/students', studentRoutes);
 
-// Basic health check route
+// Health check endpoints
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Attendance Register server is running' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Attendance Register server is running' });
 });
