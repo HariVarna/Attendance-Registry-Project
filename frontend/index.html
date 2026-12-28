@@ -37,7 +37,7 @@
         <div class="table-wrapper">
           <table>
             <thead>
-              <tr>
+              <tr id="table-header-row">
                 <th scope="col">Student Name</th>
                 <th scope="col">Student ID</th>
                 <th scope="col">Status</th>
@@ -46,8 +46,38 @@
             <tbody id="attendance-body"></tbody>
           </table>
         </div>
+
+        <footer class="table-footer">
+          <button type="button" class="btn" id="open-add-modal-btn">Add Student</button>
+          <div class="delete-actions">
+            <button type="button" class="btn" id="delete-mode-btn">Delete Student</button>
+            <button type="button" class="btn" id="delete-selected-btn" hidden>Delete Selected</button>
+            <button type="button" class="btn" id="cancel-delete-btn" hidden>Cancel</button>
+          </div>
+        </footer>
       </section>
     </main>
+  </div>
+
+  <div class="modal-overlay" id="add-student-modal" role="dialog" aria-modal="true" aria-labelledby="add-student-title" hidden>
+    <div class="modal">
+      <h2 id="add-student-title">Add New Student</h2>
+      <form id="add-student-form" novalidate>
+        <div class="form-group">
+          <label for="new-student-name">Student Name</label>
+          <input type="text" id="new-student-name" name="studentName" maxlength="100" required />
+        </div>
+        <div class="form-group">
+          <label for="new-student-code">Student ID</label>
+          <input type="text" id="new-student-code" name="studentCode" maxlength="30" required />
+        </div>
+        <p class="modal-error" id="modal-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cancel-add-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-add-btn">Add Student</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="script.js"></script>

@@ -66,6 +66,68 @@ async function addStudent(req, res) {
   }
 }
 
+// DELETE /api/students/:studentId
+async function deleteStudent(req, res) {
+  let connection;
+
+  try {
+    const studentId = Number(req.params.studentId);
+
+    if (!Number.isInteger(studentId) || studentId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid student ID.',
+      });
+    }
+
+    connection = await pool.getConnection();
+
+    // Check whether the student exists
+    const [students] = await connection.query(
+      'SELECT id, student_name AS studentName, student_code AS studentCode FROM students WHERE id = ?',
+      [studentId]
+    );
+
+    if (students.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Student not found.',
+      });
+    }
+
+    // Use a transaction so attendance records and student record are deleted together
+    await connection.beginTransaction();
+    await connection.query('DELETE FROM attendance WHERE student_id = ?', [studentId]);
+    await connection.query('DELETE FROM students WHERE id = ?', [studentId]);
+    await connection.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Student deleted successfully.',
+      deletedStudent: students[0],
+    });
+  } catch (error) {
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch (_) {
+        // Ignore rollback error
+      }
+    }
+
+    console.error('Error deleting student:', error.message || error.code || error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete student.',
+    });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+}
+
 module.exports = {
   addStudent,
+  deleteStudent,
 };
