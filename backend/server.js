@@ -1,0 +1,26 @@
+const path = require('path');
+const express = require('express');
+require('dotenv').config();
+
+const attendanceRoutes = require('./routes/attendanceRoutes');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware to parse incoming JSON requests
+app.use(express.json());
+
+// Serve static frontend files
+app.use(express.static(path.join(__dirname, '../frontend')));
+
+// Mount attendance routes (empty for now)
+app.use('/api/attendance', attendanceRoutes);
+
+// Basic health check route
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Attendance Register server is running' });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});
