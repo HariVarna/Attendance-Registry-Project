@@ -3,6 +3,7 @@ const express = require('express');
 require('dotenv').config();
 
 const attendanceRoutes = require('./routes/attendanceRoutes');
+const { testConnection } = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +22,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Attendance Register server is running' });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`Server is running on http://localhost:${PORT}`);
+  await testConnection();
 });
