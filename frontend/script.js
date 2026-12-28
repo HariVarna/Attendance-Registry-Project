@@ -5,17 +5,8 @@ const percentageEl = document.getElementById('attendance-percentage');
 const attendanceBodyEl = document.getElementById('attendance-body');
 const statusMessageEl = document.getElementById('status-message');
 
-// Temporary fallback sample data used only if the backend API is unreachable
-const SAMPLE_STUDENTS = [
-  { id: 1, studentName: 'Aarav Sharma', studentCode: 'STU001', status: 'Present' },
-  { id: 2, studentName: 'Priya Patel', studentCode: 'STU002', status: 'Absent' },
-  { id: 3, studentName: 'Rohan Verma', studentCode: 'STU003', status: 'Present' },
-  { id: 4, studentName: 'Sneha Nair', studentCode: 'STU004', status: 'Present' },
-  { id: 5, studentName: 'Vikram Singh', studentCode: 'STU005', status: 'Absent' },
-];
-
-let currentStudents = [];
-let usingSampleData = false;
+// Track in-flight status updates per student to prevent duplicate requests
+const updatingStudents = new Set();
 
 function getTodayDate() {
   const now = new Date();
@@ -29,15 +20,6 @@ function updateSummary(summary) {
   presentCountEl.textContent = `${summary.totalPresent} / ${summary.totalStudents}`;
   absentCountEl.textContent = String(summary.totalAbsent);
   percentageEl.textContent = `${summary.percentage}%`;
-}
-
-function calculateSummary(students) {
-  const totalStudents = students.length;
-  const totalPresent = students.filter((s) => s.status === 'Present').length;
-  const totalAbsent = totalStudents - totalPresent;
-  const percentage =
-    totalStudents === 0 ? 0 : Number(((totalPresent / totalStudents) * 100).toFixed(2));
-  return { totalStudents, totalPresent, totalAbsent, percentage };
 }
 
 function renderTable(students) {
@@ -79,7 +61,7 @@ function renderTable(students) {
     });
 
     select.addEventListener('change', (event) => {
-      handleStatusChange(student.id, event.target.value, select);
+      handleStatusChange(student.id, event.target.value, student.status, select);
     });
 
     statusCell.appendChild(select);
@@ -95,39 +77,31 @@ async function loadAttendance(date) {
 
   try {
     const response = await fetch(`/api/attendance?date=${encodeURIComponent(date)}`);
-    if (!response.ok) {
-      throw new Error(`Server returned ${response.status}`);
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || `Server returned ${response.status}`);
     }
 
-    const data = await response.json();
-    usingSampleData = false;
-    currentStudents = data.students || [];
-    updateSummary(data.summary || calculateSummary(currentStudents));
-    renderTable(currentStudents);
+    updateSummary(data.summary);
+    renderTable(data.students);
     statusMessageEl.textContent = '';
   } catch (error) {
-    // Fallback to temporary sample data so layout remains testable without MySQL
-    usingSampleData = true;
-    currentStudents = SAMPLE_STUDENTS.map((s) => ({ ...s }));
-    updateSummary(calculateSummary(currentStudents));
-    renderTable(currentStudents);
-    statusMessageEl.textContent = 'Showing sample data (database unavailable).';
+    updateSummary({ totalPresent: 0, totalStudents: 0, totalAbsent: 0, percentage: 0 });
+    renderTable([]);
+    statusMessageEl.textContent = `Error: ${error.message || 'Failed to load attendance.'}`;
   }
 }
 
-async function handleStatusChange(studentId, newStatus, selectEl) {
-  const date = dateInput.value;
-
-  if (usingSampleData) {
-    currentStudents = currentStudents.map((s) =>
-      s.id === studentId ? { ...s, status: newStatus } : s
-    );
-    updateSummary(calculateSummary(currentStudents));
+async function handleStatusChange(studentId, newStatus, previousStatus, selectEl) {
+  if (newStatus === previousStatus || updatingStudents.has(studentId)) {
     return;
   }
 
+  const date = dateInput.value;
+  updatingStudents.add(studentId);
   selectEl.disabled = true;
-  statusMessageEl.textContent = 'Saving...';
+  statusMessageEl.textContent = 'Updating attendance...';
 
   try {
     const response = await fetch(`/api/attendance/${studentId}`, {
@@ -136,15 +110,18 @@ async function handleStatusChange(studentId, newStatus, selectEl) {
       body: JSON.stringify({ status: newStatus, date }),
     });
 
-    if (!response.ok) {
-      throw new Error(`Server returned ${response.status}`);
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || `Server returned ${response.status}`);
     }
 
     await loadAttendance(date);
   } catch (error) {
-    statusMessageEl.textContent = 'Failed to update attendance.';
-    await loadAttendance(date);
+    selectEl.value = previousStatus;
+    statusMessageEl.textContent = `Error: ${error.message || 'Failed to update attendance.'}`;
   } finally {
+    updatingStudents.delete(studentId);
     selectEl.disabled = false;
   }
 }
