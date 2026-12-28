@@ -1,5 +1,21 @@
 const { pool } = require('../config/db');
 
+// GET /api/students
+async function getStudents(req, res) {
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, student_name, student_code FROM students ORDER BY id ASC'
+    );
+    return res.status(200).json(rows);
+  } catch (error) {
+    console.error('Error fetching students:', error.message || error.code || error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch students.',
+    });
+  }
+}
+
 // POST /api/students
 async function addStudent(req, res) {
   try {
@@ -128,6 +144,7 @@ async function deleteStudent(req, res) {
 }
 
 module.exports = {
+  getStudents,
   addStudent,
   deleteStudent,
 };

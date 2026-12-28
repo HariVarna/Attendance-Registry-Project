@@ -1,13 +1,13 @@
 const path = require('path');
-const express = require('express');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
+const express = require('express');
 const attendanceRoutes = require('./routes/attendanceRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const { testConnection } = require('./config/db');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Middleware to parse incoming JSON requests
 app.use(express.json());
